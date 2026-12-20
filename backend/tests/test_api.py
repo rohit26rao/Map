@@ -11,7 +11,7 @@ def test_health_reports_service_and_version():
     assert response.json() == {
         "status": "ok",
         "service": "doormap-api",
-        "version": "0.2.0",
+        "version": "0.3.0",
     }
 
 
@@ -94,3 +94,21 @@ def test_cors_allows_configured_local_frontend_origin():
     )
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "http://localhost:5500"
+
+
+def test_management_routes_are_registered():
+    paths = client.get("/openapi.json").json()["paths"]
+    assert "/v1/manage/organizations" in paths
+    assert "/v1/manage/sites" in paths
+    assert "/v1/manage/sites/{site_id}/map" in paths
+    assert "/v1/manage/sites/{site_id}/nodes" in paths
+    assert "/v1/manage/sites/{site_id}/edges" in paths
+
+
+def test_management_endpoints_require_database_configuration():
+    # CI runs without DATABASE_URL; management must fail closed rather than
+    # silently writing to an in-memory store.
+    import os
+    if not os.getenv("DATABASE_URL"):
+        response = client.get("/v1/manage/sites")
+        assert response.status_code == 503
