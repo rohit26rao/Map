@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DoorMap — Navigation demo</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#17212b}*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8}header{background:#101d2c;color:white;padding:22px max(20px,calc((100vw - 1050px)/2))}
+main{max-width:1050px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:1fr 290px;gap:18px}
+.panel{background:white;border:1px solid #e0e6eb;border-radius:15px;padding:20px}
+h1{font-size:21px;margin:0 0 8px}p{color:#687684;line-height:1.5}
+svg{width:100%;background:#f8fafb;border-radius:12px}.route{stroke:#16856a;stroke-width:6;fill:none;stroke-linecap:round}
+.node{fill:white;stroke:#26394b;stroke-width:3}.active{fill:#16856a;stroke:#16856a}.txt{font-size:13px;fill:#263747}
+button{width:100%;padding:12px;border:0;border-radius:9px;background:#152a40;color:white;font-weight:600;cursor:pointer}
+ol{padding-left:21px;line-height:1.8;color:#42515f}.note{font-size:12px}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><b style="letter-spacing:.1em">DOORMAP</b><div style="opacity:.7;margin-top:5px">Navigate to the exact floor and unit</div></header>
+<main><section class="panel"><h1>Demo Residency · Tower B</h1>
+<p>Illustrative route from the main gate to Flat 1204. Schematic only; not a surveyed floor plan.</p>
+<svg viewBox="0 0 700 390" role="img" aria-label="Schematic route to Flat 1204">
+<rect x="15" y="15" width="670" height="360" rx="12" fill="#eef2f4" stroke="#d8e0e6"/>
+<rect x="270" y="55" width="360" height="280" rx="9" fill="white" stroke="#cbd5de" stroke-width="2"/>
+<text x="450" y="40" text-anchor="middle" class="txt">TOWER B</text>
+<path class="route" d="M70 205 L325 205 L440 205 L440 115 L575 115"/>
+<circle class="node active" cx="70" cy="205" r="10"/><text class="txt" x="45" y="235">Main Gate</text>
+<circle class="node" cx="325" cy="205" r="10"/><text class="txt" x="285" y="235">Lobby</text>
+<circle class="node" cx="440" cy="205" r="10"/><text class="txt" x="405" y="235">Lift 2</text>
+<circle class="node" cx="440" cy="115" r="10"/><text class="txt" x="450" y="90">Floor 12</text>
+<circle class="node active" cx="575" cy="115" r="10"/><text class="txt" x="535" y="145">Flat 1204</text></svg></section>
+<aside class="panel"><h1>Route details</h1><p>Sample route in the demo site.</p>
+<button id="calc">Calculate route</button><ol id="steps"><li>Start at Main Gate.</li><li>Proceed to Tower B Lobby.</li><li>Continue to Lift 2.</li><li>Proceed to Floor 12 Lift Lobby.</li><li>Destination reached: Flat 1204.</li></ol>
+<p class="note">Start the API at 127.0.0.1:8000. Indoor position is not inferred from GPS; QR anchors are planned.</p></aside></main>
+<script>
+document.getElementById('calc').onclick=async()=>{const el=document.getElementById('steps');el.innerHTML='<li>Calculating…</li>';
+try{const r=await fetch('http://127.0.0.1:8000/v1/routes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:'site-demo',origin_node_id:'gate',destination_node_id:'flat1204'})});
+if(!r.ok)throw Error();const data=await r.json();el.innerHTML='';data.instructions.forEach(s=>{const li=document.createElement('li');li.textContent=s;el.appendChild(li)})}
+catch{el.innerHTML='<li>API unavailable. Start the FastAPI server and try again.</li>'}};
+</script></body></html>
