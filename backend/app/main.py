@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 app = FastAPI(
     title="DoorMap API",
-    version="0.2.0",
+    version="0.3.0",
     description="Indoor/outdoor navigation prototype",
 )
 
@@ -211,3 +211,7 @@ def create_route(request: RouteRequest):
         distance_m=round(distance, 1),
         instructions=instructions,
     )
+
+
+from .management import router as management_router
+app.include_router(management_router)
